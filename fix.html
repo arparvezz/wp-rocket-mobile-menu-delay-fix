@@ -1,0 +1,22 @@
+<script nowprocket>
+/* Mobile menu: open on the first tap, without waiting for WP Rocket's delayed scripts. */
+(function () {
+  var waiting = EventTarget.prototype.addEventListener;
+  if (Function.prototype.toString.call(waiting).indexOf('[native code]') > -1) return; // WP Rocket delay not active
+  function onTap(e) {
+    // WP Rocket has finished and Elementor's own listener is live: step aside.
+    if (EventTarget.prototype.addEventListener !== waiting) {
+      document.removeEventListener('click', onTap, { capture: true, isRocket: true });
+      return;
+    }
+    var toggle = e.target.closest && e.target.closest('.elementor-menu-toggle');
+    var $ = window.jQuery;
+    if (!toggle || !$ || !$._data) return;
+    var events = $._data(toggle, 'events');
+    if (!events || !events.click) return; // Elementor not ready yet: leave it to WP Rocket
+    e.stopImmediatePropagation(); // stops WP Rocket replaying this tap later
+    $(toggle).triggerHandler('click'); // runs Elementor's own menu toggle now
+  }
+  document.addEventListener('click', onTap, { capture: true, isRocket: true });
+})();
+</script>
